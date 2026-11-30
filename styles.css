@@ -1043,3 +1043,9 @@ RESPONSIVE
     .session-manager select { flex: 1; min-width: 0; }
     .autosave-status { width: 100%; margin-left: 0; }
 }
+
+/* Reduce off-screen rendering work for long lists without changing their layout. */
+.person {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 58px;
+}
