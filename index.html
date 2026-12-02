@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -26,15 +27,23 @@
                 <h1>Classification Dashboard</h1>
                 <p class="subtitle">Add your list, classify each person, and copy the results.</p>
             </div>
-            <div class="total-card"><span>Total</span><strong id="totalCount">0</strong></div>
+            <div class="total-card">
+                <span>Total</span>
+                <strong id="totalCount">0</strong>
+            </div>
         </header>
 
         <section id="inputSection" class="input-card">
             <div class="section-title">
-                <div><h2>Import List</h2><p>Paste one name per line.</p></div>
+                <div>
+                    <h2>Import List</h2>
+                    <p>Paste one name per line.</p>
+                </div>
             </div>
+
             <textarea id="listt" class="listt" placeholder="John Smith&#10;Jane Doe&#10;Michael Jackson..."></textarea>
             <button type="button" id="lalaland" class="primary-button"><span>＋</span> Load List</button>
+
             <div class="session-import-row">
                 <label for="savedSessionsInput">Or resume a saved session</label>
                 <div class="session-controls">
@@ -46,7 +55,24 @@
 
         <section id="dashboard" class="dashboard hidden">
             <div class="toolbar">
-                <div class="search-wrapper"><span>⌕</span><input id="search" type="text" placeholder="Search names..."></div>
+                <div class="search-wrapper">
+                    <span>⌕</span>
+                    <input id="search" type="text" placeholder="Search names...">
+                </div>
+
+                <select id="categoryFilter" class="category-filter" aria-label="Filter by category">
+                    <option value="ALL">All Categories</option>
+                    <option value="UNASSIGNED">Unassigned</option>
+                    <option value="METH">METH</option>
+                    <option value="DIAL">DIAL</option>
+                    <option value="VM">VM</option>
+                    <option value="BN">BN</option>
+                    <option value="NA">NA</option>
+                    <option value="CON">CON</option>
+                    <option value="CANC">CANC</option>
+                    <option value="SPANISH">SPANISH</option>
+                </select>
+
                 <button id="saveSession" class="action-button">💾 Save Session</button>
                 <button id="copyFull" class="action-button">📋 Copy Full List</button>
                 <button id="clearAll" class="action-button danger">🗑 Clear All</button>

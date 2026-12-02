@@ -1,3 +1,4 @@
+
 "use strict";
 
 const textarea = document.getElementById("listt");
@@ -6,6 +7,7 @@ const inputSection = document.getElementById("inputSection");
 const dashboard = document.getElementById("dashboard");
 const peopleContainer = document.getElementById("peopleContainer");
 const searchInput = document.getElementById("search");
+const categoryFilter = document.getElementById("categoryFilter");
 const copyFullButton = document.getElementById("copyFull");
 const clearAllButton = document.getElementById("clearAll");
 const saveSessionButton = document.getElementById("saveSession");
@@ -28,7 +30,11 @@ let activeSessionName = "";
 let toastTimeout;
 
 const rememberedCategories = new Set(["DIAL", "METH"]);
-const categoryTypes = ["METH", "DIAL", "VM", "BN", "NA", "CON", "CANC"];
+
+const categoryTypes = [
+    "METH", "DIAL", "VM", "BN", "NA", "CON", "CANC", "SPANISH"
+];
+
 const categories = {
     METH: { color: "meth", label: "METH" },
     DIAL: { color: "dial", label: "DIAL" },
@@ -36,10 +42,12 @@ const categories = {
     BN: { color: "bn", label: "BN" },
     NA: { color: "na", label: "NA" },
     CON: { color: "con", label: "CON" },
-    CANC: { color: "canc", label: "CANC" }
+    CANC: { color: "canc", label: "CANC" },
+    SPANISH: { color: "spanish", label: "SPANISH" }
 };
 
 const CURRENT_SESSION_KEY = "peopleCurrentSession";
+
 let history = readStorage("peopleHistory", {});
 let sessions = readStorage("peopleSessions", {});
 
@@ -76,7 +84,10 @@ function getPreviousType(name) {
 
 function rememberPerson(person) {
     if (!rememberedCategories.has(person.type)) return;
-    history[normalizeName(person.name)] = { name: person.name, type: person.type };
+    history[normalizeName(person.name)] = {
+        name: person.name,
+        type: person.type
+    };
     saveHistory();
 }
 
@@ -97,11 +108,14 @@ async function copyText(text) {
     }
 }
 
-// Store the same in-memory people array instead of cloning every person twice.
-// JSON.stringify creates the required independent saved representation.
 function persistCurrentList() {
     const updatedAt = new Date().toISOString();
-    writeStorage(CURRENT_SESSION_KEY, { people, activeSessionName, updatedAt });
+
+    writeStorage(CURRENT_SESSION_KEY, {
+        people,
+        activeSessionName,
+        updatedAt
+    });
 
     if (activeSessionName && sessions[activeSessionName]) {
         sessions[activeSessionName].people = people;
@@ -110,19 +124,25 @@ function persistCurrentList() {
         refreshSessionOptions(activeSessionName);
     }
 
-    autosaveStatus.textContent = `Autosaved${activeSessionName ? ` · ${activeSessionName}` : " · Current list"}`;
+    autosaveStatus.textContent =
+        `Autosaved${activeSessionName ? ` · ${activeSessionName}` : " · Current list"}`;
 }
 
 function saveNamedSession(name, silent = false) {
     const cleanName = name.trim();
     if (!cleanName) return false;
 
-    sessions[cleanName] = { people, updatedAt: new Date().toISOString() };
+    sessions[cleanName] = {
+        people,
+        updatedAt: new Date().toISOString()
+    };
+
     if (!writeStorage("peopleSessions", sessions)) return false;
 
     activeSessionName = cleanName;
     refreshSessionOptions(cleanName);
     persistCurrentList();
+
     if (!silent) showToast(`Session “${cleanName}” saved.`);
     return true;
 }
@@ -133,9 +153,13 @@ function refreshSessionOptions(selected = "") {
     for (const select of [savedSessions, savedSessionsInput]) {
         const previous = selected || select.value;
         const fragment = document.createDocumentFragment();
+
         const placeholder = document.createElement("option");
         placeholder.value = "";
-        placeholder.textContent = names.length ? "Choose a session…" : "No saved sessions";
+        placeholder.textContent = names.length
+            ? "Choose a session…"
+            : "No saved sessions";
+
         fragment.appendChild(placeholder);
 
         for (const name of names) {
@@ -156,40 +180,55 @@ function showDashboard() {
     progressDock.classList.remove("hidden");
 }
 
+function resetFilters() {
+    searchInput.value = "";
+    categoryFilter.value = "ALL";
+}
+
 function loadNamedSession(name) {
     const session = sessions[name];
+
     if (!name || !session || !Array.isArray(session.people)) {
         showToast("Choose a saved session first.");
         return;
     }
 
     activeSessionName = name;
+
     people = session.people.map(person => ({
         name: String(person.name ?? ""),
         type: person.type ?? null,
         auto: Boolean(person.auto)
     }));
-    searchInput.value = "";
+
+    resetFilters();
     showDashboard();
     refreshSessionOptions(name);
     persistCurrentList();
     render();
+
     showToast(`Loaded “${name}”.`);
 }
 
 function restoreCurrentList() {
     const current = readStorage(CURRENT_SESSION_KEY, null);
-    if (!current || !Array.isArray(current.people) || !current.people.length) return;
+
+    if (!current || !Array.isArray(current.people) || !current.people.length) {
+        return;
+    }
 
     people = current.people.map(person => ({
         name: String(person.name ?? ""),
         type: person.type ?? null,
         auto: Boolean(person.auto)
     }));
+
     activeSessionName = current.activeSessionName || "";
+
     refreshSessionOptions(activeSessionName);
     showDashboard();
     render();
+
     autosaveStatus.textContent = "Restored your last list from this browser";
 }
 
@@ -197,8 +236,14 @@ function createPersonRow(person, index) {
     const row = document.createElement("div");
     row.className = "person";
     row.dataset.index = index;
-    if (person.type) row.classList.add(`${person.type.toLowerCase()}-row`);
-    if (person.auto || !person.type) row.classList.add("needs-review");
+
+    if (person.type) {
+        row.classList.add(`${person.type.toLowerCase()}-row`);
+    }
+
+    if (person.auto || !person.type) {
+        row.classList.add("needs-review");
+    }
 
     const name = document.createElement("span");
     name.className = "person-name";
@@ -209,7 +254,8 @@ function createPersonRow(person, index) {
         const badge = document.createElement("span");
         badge.className = "auto-badge";
         badge.textContent = "AUTO · REVIEW";
-        badge.title = "Automatically assigned from history; click a category to confirm or change it.";
+        badge.title =
+            "Automatically assigned from history; click a category to confirm or change it.";
         row.appendChild(badge);
     } else if (!person.type) {
         const badge = document.createElement("span");
@@ -220,13 +266,22 @@ function createPersonRow(person, index) {
 
     for (const type of categoryTypes) {
         const button = document.createElement("button");
+
         button.type = "button";
         button.className = `category-button ${categories[type].color}`;
         button.textContent = categories[type].label;
         button.dataset.action = "classify";
         button.dataset.type = type;
-        if (person.type === type) button.classList.add("active");
-        button.setAttribute("aria-label", `Classify ${person.name} as ${type}`);
+
+        if (person.type === type) {
+            button.classList.add("active");
+        }
+
+        button.setAttribute(
+            "aria-label",
+            `Classify ${person.name} as ${type}`
+        );
+
         row.appendChild(button);
     }
 
@@ -249,11 +304,22 @@ function createPersonRow(person, index) {
 
 function render() {
     const searchTerm = searchInput.value.trim().toLowerCase();
+    const selectedCategory = categoryFilter.value;
     const fragment = document.createDocumentFragment();
 
     for (let index = 0; index < people.length; index++) {
         const person = people[index];
-        if (!searchTerm || person.name.toLowerCase().includes(searchTerm)) {
+
+        const matchesSearch =
+            !searchTerm || person.name.toLowerCase().includes(searchTerm);
+
+        const matchesCategory =
+            selectedCategory === "ALL" ||
+            (selectedCategory === "UNASSIGNED"
+                ? !person.type
+                : person.type === selectedCategory);
+
+        if (matchesSearch && matchesCategory) {
             fragment.appendChild(createPersonRow(person, index));
         }
     }
@@ -263,13 +329,14 @@ function render() {
     updateProgress();
 }
 
-// One delegated listener replaces separate click handlers on every row/button.
 peopleContainer.addEventListener("click", event => {
     const button = event.target.closest("button[data-action]");
+
     if (!button || !peopleContainer.contains(button)) return;
 
     const row = button.closest(".person");
     const person = row ? people[Number(row.dataset.index)] : null;
+
     if (!person) return;
 
     switch (button.dataset.action) {
@@ -280,9 +347,11 @@ peopleContainer.addEventListener("click", event => {
             persistCurrentList();
             render();
             break;
+
         case "copy":
             copyText(person.name);
             break;
+
         case "clear":
             person.type = null;
             person.auto = false;
@@ -294,130 +363,212 @@ peopleContainer.addEventListener("click", event => {
 
 function updateStats() {
     totalCount.textContent = people.length;
+
     const counts = Object.create(null);
-    for (const type of categoryTypes) counts[type] = 0;
+
+    for (const type of categoryTypes) {
+        counts[type] = 0;
+    }
+
     let unassigned = 0;
 
     for (const person of people) {
-        if (person.type && counts[person.type] !== undefined) counts[person.type]++;
-        if (!person.type) unassigned++;
+        if (person.type && counts[person.type] !== undefined) {
+            counts[person.type]++;
+        }
+
+        if (!person.type) {
+            unassigned++;
+        }
     }
 
     const fragment = document.createDocumentFragment();
+
     for (const type of categoryTypes) {
         const card = document.createElement("div");
         card.className = `stat stat-${type.toLowerCase()}`;
+
         const label = document.createElement("span");
         label.className = "stat-label";
         label.textContent = type;
+
         const number = document.createElement("strong");
         number.className = "stat-number";
         number.textContent = counts[type];
+
         card.append(label, number);
         fragment.appendChild(card);
     }
 
     const card = document.createElement("div");
     card.className = "stat";
+
     const label = document.createElement("span");
     label.className = "stat-label";
     label.textContent = "UNASSIGNED";
+
     const number = document.createElement("strong");
     number.className = "stat-number";
     number.textContent = unassigned;
+
     card.append(label, number);
     fragment.appendChild(card);
+
     stats.replaceChildren(fragment);
 }
 
 function updateProgress() {
     const total = people.length;
     let pending = 0;
+
     for (const person of people) {
         if (!person.type || person.auto) pending++;
     }
+
     const reviewed = total - pending;
     const percent = total ? Math.round((reviewed / total) * 100) : 0;
-    progressText.textContent = `${reviewed} of ${total} reviewed · ${pending} pending`;
+
+    progressText.textContent =
+        `${reviewed} of ${total} reviewed · ${pending} pending`;
+
     progressPercent.textContent = `${percent}%`;
     progressFill.style.width = `${percent}%`;
-    progressFill.classList.toggle("complete", total > 0 && percent === 100);
+    progressFill.classList.toggle(
+        "complete",
+        total > 0 && percent === 100
+    );
 }
 
 submitButton.addEventListener("click", () => {
     const text = textarea.value.trim();
+
     if (!text) {
         showToast("Please enter some names.");
         return;
     }
 
-    const lines = text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    const lines = text
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(Boolean);
+
     let autoFlagged = 0;
+
     people = lines.map(name => {
         const previousType = getPreviousType(name);
+
         if (previousType) autoFlagged++;
-        return { name, type: previousType, auto: Boolean(previousType) };
+
+        return {
+            name,
+            type: previousType,
+            auto: Boolean(previousType)
+        };
     });
 
     activeSessionName = "";
-    searchInput.value = "";
+    resetFilters();
     showDashboard();
     persistCurrentList();
     render();
-    if (autoFlagged) showToast(`${autoFlagged} previous DIAL/METH member(s) automatically flagged for review.`);
+
+    if (autoFlagged) {
+        showToast(
+            `${autoFlagged} previous DIAL/METH member(s) automatically flagged for review.`
+        );
+    }
 });
 
 searchInput.addEventListener("input", render);
+categoryFilter.addEventListener("change", render);
 
 copyFullButton.addEventListener("click", () => {
     if (!people.length) {
         showToast("No names available.");
         return;
     }
-    copyText(people.map(person => `${person.name} ${person.type ?? ""}`.trim()).join("\n"));
+
+    copyText(
+        people.map(person =>
+            `${person.name} ${person.type ?? ""}`.trim()
+        ).join("\n")
+    );
 });
 
 saveSessionButton.addEventListener("click", () => {
-    const suggested = activeSessionName || `Session ${new Date().toLocaleDateString()}`;
+    const suggested =
+        activeSessionName || `Session ${new Date().toLocaleDateString()}`;
+
     const name = prompt("Name this session:", suggested);
+
     if (name === null) return;
+
     if (!name.trim()) {
         showToast("Please enter a session name.");
         return;
     }
+
     const cleanName = name.trim();
-    if (sessions[cleanName] && !confirm(`A session named “${cleanName}” already exists. Replace it?`)) return;
+
+    if (
+        sessions[cleanName] &&
+        !confirm(`A session named “${cleanName}” already exists. Replace it?`)
+    ) {
+        return;
+    }
+
     saveNamedSession(cleanName);
 });
 
-loadSessionButton.addEventListener("click", () => loadNamedSession(savedSessions.value));
-resumeSessionInput.addEventListener("click", () => loadNamedSession(savedSessionsInput.value));
+loadSessionButton.addEventListener("click", () => {
+    loadNamedSession(savedSessions.value);
+});
+
+resumeSessionInput.addEventListener("click", () => {
+    loadNamedSession(savedSessionsInput.value);
+});
 
 deleteSessionButton.addEventListener("click", () => {
     const name = savedSessions.value;
+
     if (!name || !sessions[name]) {
         showToast("Choose a saved session first.");
         return;
     }
-    if (!confirm(`Delete the saved session “${name}”? This cannot be undone.`)) return;
+
+    if (!confirm(`Delete the saved session “${name}”? This cannot be undone.`)) {
+        return;
+    }
 
     delete sessions[name];
     writeStorage("peopleSessions", sessions);
-    if (activeSessionName === name) activeSessionName = "";
+
+    if (activeSessionName === name) {
+        activeSessionName = "";
+    }
+
     refreshSessionOptions();
     showToast(`Deleted “${name}”.`);
 });
 
 clearAllButton.addEventListener("click", () => {
-    if (!confirm("Clear the entire current list? Saved sessions and DIAL/METH history will remain.")) return;
+    if (!confirm(
+        "Clear the entire current list? Saved sessions and DIAL/METH history will remain."
+    )) {
+        return;
+    }
+
     people = [];
     activeSessionName = "";
     textarea.value = "";
-    searchInput.value = "";
+    resetFilters();
+
     localStorage.removeItem(CURRENT_SESSION_KEY);
+
     dashboard.classList.add("hidden");
     progressDock.classList.add("hidden");
     inputSection.classList.remove("hidden");
+
     peopleContainer.replaceChildren();
     updateStats();
     updateProgress();

@@ -1049,3 +1049,50 @@ RESPONSIVE
     content-visibility: auto;
     contain-intrinsic-size: auto 58px;
 }
+
+
+/* CATEGORY FILTER */
+.category-filter {
+    min-width: 155px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+}
+
+.category-filter:focus {
+    border-color: var(--blue);
+}
+
+.category-filter option {
+    background: var(--surface);
+    color: var(--text);
+}
+
+/* SPANISH CATEGORY */
+.spanish {
+    background: #f97316;
+    color: white;
+}
+
+.person.spanish-row {
+    border-left: 4px solid #f97316;
+}
+
+/* EIGHT CATEGORIES + UNASSIGNED STATS */
+.stats {
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+}
+
+/* MOBILE FILTER */
+@media (max-width: 700px) {
+    .category-filter {
+        min-height: 45px;
+        width: 100%;
+    }
+}
